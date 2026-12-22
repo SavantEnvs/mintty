@@ -1812,6 +1812,25 @@ mflags_reverse_video()
   return term.rvideo ? MF_CHECKED : MF_UNCHECKED;
 }
 
+static void
+hankaku_zenkaku()  // 半角/全角 toggle
+{
+  INPUT ki[2];
+  ki[0].type = INPUT_KEYBOARD;
+  ki[1].type = INPUT_KEYBOARD;
+  ki[0].ki.dwFlags = 0;
+  ki[1].ki.dwFlags = KEYEVENTF_KEYUP;
+  ki[0].ki.wVk = VK_OEM_AUTO;  // VK_OEM_AUTO 0xF3 or VK_OEM_ENLW 0xF4 work
+  ki[1].ki.wVk = VK_OEM_AUTO;
+  ki[0].ki.wScan = 0;  // VK_SELECT with dwFlags KEYEVENTF_SCANCODE fails
+  ki[1].ki.wScan = 0;
+  ki[0].ki.time = 0;
+  ki[1].ki.time = 0;
+  ki[0].ki.dwExtraInfo = 0;
+  ki[1].ki.dwExtraInfo = 0;
+  SendInput(2, ki, sizeof(INPUT));
+}
+
 static void hor_left_1() { horscroll(-1); }
 static void hor_right_1() { horscroll(1); }
 static void hor_out_1() { horsizing(1, false); }
@@ -1953,6 +1972,9 @@ static struct function_def cmd_defs[] = {
   {"switch-visible-next", {.fct = switch_visible_NEXT}, 0},
 
   {"config-log", {.fct = show_config_log}, 0},
+
+  {"hankaku-zenkaku", {.fct = hankaku_zenkaku}, 0},
+  {"半角/全角", {.fct = hankaku_zenkaku}, 0},
 
   {"void", {.fct = nop}, 0}
 };
